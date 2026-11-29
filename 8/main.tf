@@ -7,9 +7,9 @@ terraform {
   }
 
   # Store the state file in a GCS bucket instead of on your laptop.
-  # Variables cannot be used in this block, so write your bucket name directly.
+  # Variables cannot be used in this block. The bucket name is given at init time:
+  #   terraform init -backend-config="bucket=${PROJECT_ID}-tfstate"
   backend "gcs" {
-    bucket = "YOUR_PROJECT_ID-tfstate"
     prefix = "terraform/state"
   }
 }

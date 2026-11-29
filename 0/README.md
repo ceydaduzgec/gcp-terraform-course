@@ -12,7 +12,10 @@ The code creates:
    ```bash
    cp -r 0 my-work && cd my-work
    ```
-2. In `main.tf`, replace `YOUR_PROJECT_ID` with your own project ID.
+2. In `main.tf`, replace `YOUR_PROJECT_ID` with your own project ID. You can edit the file, or run:
+   ```bash
+   sed -i.bak "s/YOUR_PROJECT_ID/$PROJECT_ID/" main.tf && rm main.tf.bak
+   ```
 3. Create the resources:
    ```bash
    terraform init     # downloads the google provider

@@ -20,6 +20,9 @@ Google keeps official modules here: https://github.com/orgs/terraform-google-mod
   service account. Set `machine_type`, `disk_size_gb`, `source_image_family`, `source_image_project` and `create_service_account = false`.
 - The template module finds the image by itself, so you don't need your image data source any more.
 - After you add a module, run `terraform init` again. It downloads the module code into `.terraform/modules/`.
+- The module's `instances_details` output is marked **sensitive**, so Terraform refuses to print anything taken from it
+  (`Error: Output refers to sensitive values`). A public IP is not a secret, so wrap it with
+  [`nonsensitive()`](https://developer.hashicorp.com/terraform/language/functions/nonsensitive).
 
 ### About depends_on
 
@@ -31,7 +34,7 @@ The VM never references the firewall rules, so Terraform may create them in para
 
 ```bash
 terraform init
-terraform plan    # the old VM is destroyed, a template and a new VM are created
+terraform plan    # the old VM is destroyed, a template and a new VM (terraform-instance-001) are created
 terraform apply
 curl http://$(terraform output -raw instance_ip)
 ```
@@ -42,7 +45,7 @@ curl http://$(terraform output -raw instance_ip)
 
 ```bash
 terraform destroy
-gcloud storage rm -r gs://YOUR_PROJECT_ID-tfstate   # you created the state bucket by hand, so delete it by hand
+gcloud storage rm -r gs://${PROJECT_ID}-tfstate   # you created the state bucket by hand, so delete it by hand
 ```
 
 🎓 Done! You built a web server on GCP from scratch with Terraform.

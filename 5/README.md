@@ -22,8 +22,13 @@ an image, a network, project details, available zones...
 terraform plan
 ```
 
-Read the plan carefully. Does Terraform want to replace the VM? Compare the old and new value of `image`.
-Either answer is OK, as long as you understand why.
+Read the plan carefully. Does Terraform want to replace the VM?
+
+<details><summary>Answer</summary>
+
+No. Only the new output appears in the plan. The data source returns the same Debian 12 image the VM already uses,
+so the provider sees no real difference. But next month, when Google publishes a newer image, new VMs will use it automatically.
+</details>
 
 ```bash
 terraform apply

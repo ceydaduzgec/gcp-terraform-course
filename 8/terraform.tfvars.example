@@ -1,3 +1,0 @@
-# Copy this file to terraform.tfvars and put your own project ID in it:
-#   cp terraform.tfvars.example terraform.tfvars
-project_id = "YOUR_PROJECT_ID"

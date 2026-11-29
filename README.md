@@ -36,9 +36,18 @@ A step-by-step hands-on course: you build a web server on Google Cloud with Terr
 ```bash
 gcloud auth login
 gcloud auth application-default login     # lets Terraform use your credentials
-gcloud config set project YOUR_PROJECT_ID
+```
+
+Set your project ID **once** per terminal session. The commands in every part use `$PROJECT_ID`, so you can copy and paste them:
+
+```bash
+export PROJECT_ID=your-project-id          # <- change this
+export TF_VAR_project_id=$PROJECT_ID       # Terraform reads TF_VAR_* as variables (used from Part 2)
+gcloud config set project $PROJECT_ID
 gcloud services enable compute.googleapis.com storage.googleapis.com
 ```
+
+> 💡 Opened a new terminal? Run the two `export` lines again. You can also add them to your `~/.zshrc`.
 
 ### Start
 

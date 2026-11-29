@@ -8,18 +8,28 @@ Variables let you change them without touching the code.
 - [ ] Add variables: `project_id` (no default), `region`, `zone` and `app_name` (default `"terraform"`)
 - [ ] Use them in the `provider` block: `project = var.project_id`
 - [ ] Build resource names from `app_name`: `name = "${var.app_name}-network"`
-- [ ] Put your project ID in a `terraform.tfvars` file
+- [ ] Give `project_id` a value (see below)
 
-## Hints
+## Giving a value to a variable
 
-- A variable without a `default` is **required**. Terraform asks for it, or reads it from `terraform.tfvars`.
-- `terraform.tfvars` is loaded automatically. It is in `.gitignore`, because every student has their own project ID.
-- Docs: [Input Variables](https://developer.hashicorp.com/terraform/language/values/variables)
+A variable without a `default` is **required**. There are several ways to give it a value:
+
+| Way | Example | When to use |
+|---|---|---|
+| Environment variable | `export TF_VAR_project_id=$PROJECT_ID` | You already did this in the setup, so it just works |
+| `terraform.tfvars` file | `project_id = "my-project"` | Values you want to keep in a file (loaded automatically) |
+| Command line | `terraform plan -var="project_id=my-project"` | Quick one-time tests |
+| Nothing | Terraform asks you interactively | Never in real life 🙂 |
+
+An example file is in this folder: [`terraform.tfvars.example`](terraform.tfvars.example).
+`terraform.tfvars` is in `.gitignore`, because every student has their own project ID.
+
+Docs: [Input Variables](https://developer.hashicorp.com/terraform/language/values/variables)
 
 ## Check
 
 ```bash
-cp terraform.tfvars.example terraform.tfvars   # then edit it
+echo $TF_VAR_project_id   # should print your project ID
 terraform plan
 ```
 

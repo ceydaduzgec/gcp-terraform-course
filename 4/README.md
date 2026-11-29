@@ -18,6 +18,11 @@ Start from your Part 3 code. The firewall already allows port 80. Now let's put 
   SCRIPT
   ```
 - Read the plan. Is the VM updated in place (`~`) or replaced (`-/+`)? Why do you think so?
+  <details><summary>Answer</summary>
+
+  It is **replaced**: `metadata_startup_script ... # forces replacement`. The script only runs on the first boot,
+  so a new VM is the only way to run a new script. (The public IP may change too.)
+  </details>
 
 ## Check
 
