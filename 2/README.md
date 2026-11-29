@@ -1,86 +1,33 @@
-terraform {
-  required_providers {
-    google = {
-      source  = "hashicorp/google"
-      version = "~> 4.0"
-    }
-  }
-}
+# Part 2 – Variables
 
-provider "google" {
-  project = "terraform-453318" # The name of the project you created
-  region  = "us-central1" # The region where you want to create the resources
-  zone    = "us-central1-a" # The zone where you want to create the resources
-}
+Start from your Part 1 code. Right now the project ID, region and names are written directly in the code.
+Variables let you change them without touching the code.
 
-# NETWORK
-resource "google_compute_network" "vpc" {
-  name                    = "development-network"
-  auto_create_subnetworks = false
-}
+## TODO
 
-resource "google_compute_subnetwork" "subnet" {
-  name          = "development-subnet"
-  ip_cidr_range = "10.0.0.0/24"
-  region        = "us-central1" # The region where you want to create the resources
-  network       = google_compute_network.vpc.id
-}
+- [ ] Add variables: `project_id` (no default), `region`, `zone` and `app_name` (default `"terraform"`)
+- [ ] Use them in the `provider` block: `project = var.project_id`
+- [ ] Build resource names from `app_name`: `name = "${var.app_name}-network"`
+- [ ] Put your project ID in a `terraform.tfvars` file
 
-resource "google_compute_firewall" "web" {
-  name    = "allow-web"
-  network = google_compute_network.vpc.name
+## Hints
 
-  allow {
-    protocol = "tcp"
-    ports    = ["80", "443", "8080"]
-  }
+- A variable without a `default` is **required**. Terraform asks for it, or reads it from `terraform.tfvars`.
+- `terraform.tfvars` is loaded automatically. It is in `.gitignore`, because every student has their own project ID.
+- Docs: [Input Variables](https://developer.hashicorp.com/terraform/language/values/variables)
 
-  source_ranges = ["0.0.0.0/0"]
-}
+## Check
 
-resource "google_compute_firewall" "allow_ssh" {
-  name    = "allow-ssh"
-  network = google_compute_network.vpc.name
+```bash
+cp terraform.tfvars.example terraform.tfvars   # then edit it
+terraform plan
+```
 
-  allow {
-    protocol = "tcp"
-    ports    = ["22"]
-  }
+🎯 The plan must say **`No changes.`** The names are the same as before (`"${var.app_name}-network"` = `"terraform-network"`),
+so nothing in GCP changes. You only cleaned up the code. This is called a *refactor*.
 
-  source_ranges = ["0.0.0.0/0"]
-}
+Try `terraform plan -var="app_name=demo"`. What would happen?
 
-# INSTANCE
-resource "google_compute_instance" "web_server" {
-  count        = 1
-  name         = "development-web-server"
-  machine_type = "e2-micro"
-  zone         = "us-central1-a" # The zone where you want to create the resources
+✅ Solution: [`main.tf`](main.tf), [`terraform.tfvars.example`](terraform.tfvars.example)
 
-  boot_disk {
-    initialize_params {
-      image = "debian-cloud/debian-11"
-    }
-  }
-
-  network_interface {
-    subnetwork = google_compute_subnetwork.subnet.name
-    access_config {
-      // Ephemeral IP
-    }
-  }
-
-  metadata_startup_script = <<-EOF
-    #!/bin/bash
-    apt-get update
-    apt-get install -y apache2
-    cat <<HTML > /var/www/html/index.html
-    <html><body><h1>Hello from development environment!</h1>
-    <h2>Server ${count.index}</h2></body></html>
-    EOF
-
-}
-
-output "web_server_ips" {
-  value = google_compute_instance.web_server[*].network_interface[0].access_config[0].nat_ip
-}
+➡️ Next: [Part 3 – Your own network and firewall](../3/README.md)

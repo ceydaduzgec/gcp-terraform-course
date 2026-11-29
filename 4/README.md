@@ -1,0 +1,38 @@
+# Part 4 – A web server
+
+Start from your Part 3 code. The firewall already allows port 80. Now let's put a web server on the VM.
+
+## TODO
+
+- [ ] Use `metadata_startup_script` to install `apache2` and serve a simple HTML page
+
+## Hints
+
+- The startup script runs **once**, when the VM boots for the first time.
+- Write a multi-line script with a heredoc:
+  ```hcl
+  metadata_startup_script = <<-SCRIPT
+    #!/bin/bash
+    apt-get update
+    apt-get install -y apache2
+  SCRIPT
+  ```
+- Read the plan. Is the VM updated in place (`~`) or replaced (`-/+`)? Why do you think so?
+
+## Check
+
+```bash
+terraform apply
+curl http://$(terraform output -raw instance_ip)
+```
+
+Give the VM 1–2 minutes to install apache2, then open the IP in your browser. 🎉
+
+If the page doesn't open, SSH into the VM and check the script log:
+```bash
+sudo journalctl -u google-startup-scripts.service
+```
+
+✅ Solution: [`main.tf`](main.tf)
+
+➡️ Next: [Part 5 – Data sources](../5/README.md)

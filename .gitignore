@@ -4,3 +4,6 @@
 *.terraform*
 *terraform.tfstate
 *terraform.tfstate.backup
+# Your own variable values (may contain project IDs or secrets)
+terraform.tfvars
+my-work/

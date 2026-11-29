@@ -1,7 +1,6 @@
 variable "project_id" {
-  description = "The GCP Project ID"
+  description = "Your GCP project ID (set it in terraform.tfvars)"
   type        = string
-  default     = "terraform-453318"
 }
 
 variable "region" {
@@ -13,11 +12,11 @@ variable "region" {
 variable "zone" {
   description = "The GCP zone"
   type        = string
-  default     = "us-central1-c"
+  default     = "us-central1-a"
 }
 
 variable "app_name" {
-  description = "Application name"
+  description = "Prefix for resource names"
   type        = string
-  default     = "terraform-web-app"
+  default     = "terraform"
 }

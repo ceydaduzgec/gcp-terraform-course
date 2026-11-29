@@ -1,48 +1,77 @@
-## To delete cache
+# GCP Terraform Hands-on
 
-find . -type f -name ".terraform*" -exec rm -f {} \;
-find . -type f -name "terraform*" -prune -exec rm -rf {} \;
-find . -type d -name ".terraform*" -prune -exec rm -rf {} \;
+A step-by-step hands-on course: you build a web server on Google Cloud with Terraform, one small step at a time.
 
-## To initialize project
+## How this course works
 
-gcloud services enable compute.googleapis.com
+- Every folder is one **part**. Each part has a `README.md` with the TODOs and hints.
+- The `.tf` files in each folder are the **solution** of that part.
+- You start from [`0/`](0/README.md) and keep changing **the same code** in your own working folder.
+  Try to do the TODOs yourself first, then compare your code with the solution folder.
 
-gcloud auth application-default login
-terraform init
+| Part | Topic | You learn |
+|---|---|---|
+| [0](0/README.md) | Starting point (end of the Getting Started guide) | `init`, `plan`, `apply` |
+| [1](1/README.md) | Outputs, changes and state | `output`, labels, reading a plan (`~`), `terraform state` |
+| [2](2/README.md) | Variables | `variable`, `terraform.tfvars`, refactoring with `No changes.` |
+| [3](3/README.md) | Your own network and firewall | Subnet, firewall rules, replacement (`-/+`) |
+| [4](4/README.md) | A web server | `metadata_startup_script`, heredoc |
+| [5](5/README.md) | Data sources | `data` blocks |
+| [6](6/README.md) | Organizing your code | Multiple files, provider version pinning, lock file |
+| [7](7/README.md) | Remote state | `gcs` backend, `-migrate-state` |
+| [8](8/README.md) | Modules | Terraform Registry modules, `depends_on` |
 
-## Previous HW:
+## Before you start
 
-https://registry.terraform.io/providers/hashicorp/google/latest/docs/guides/getting_started
+### Prerequisites (homework)
 
-Types and Values: https://developer.hashicorp.com/terraform/language/expressions/types
+- A GCP project with billing enabled
+- [Terraform](https://developer.hashicorp.com/terraform/install) and the [gcloud CLI](https://cloud.google.com/sdk/docs/install) installed
+- **Complete** the [Getting Started with the Google provider](https://registry.terraform.io/providers/hashicorp/google/latest/docs/guides/getting_started) guide. Part 0 starts where it ends.
+- Read: [Types and Values](https://developer.hashicorp.com/terraform/language/expressions/types) and
+  [References to Values](https://developer.hashicorp.com/terraform/language/expressions/references)
 
-References to Values: https://developer.hashicorp.com/terraform/language/expressions/references
+### Set up your project
 
-## Hands-on
+```bash
+gcloud auth login
+gcloud auth application-default login     # lets Terraform use your credentials
+gcloud config set project YOUR_PROJECT_ID
+gcloud services enable compute.googleapis.com storage.googleapis.com
+```
 
-### PART 1:
-- Added external IP address as output based on the doc
-https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/compute_instance
+### Start
 
-### PART 2:
-- [x] Hardcode provider version
-- [x] Create subnet for VM instance
-- [x] Add label
-- [ ] Add firewall to allow 443 and 80 from 0.0.0.0
-- [ ] Allow 22 to SSH from 0.0.0.0
-- [ ] Install apache2 to serve a basic HTML with metadata_startup_script
+```bash
+cp -r 0 my-work
+cd my-work
+```
 
-### PART 3:
-- [ ] Seperate configs into new files
-- [ ] Create bucket with terraform
+Then follow [Part 0](0/README.md).
 
-### PART 4:
-- [ ] Depends on attribute
-- [ ] Store state in the bucket
+## Useful commands
 
-### PART 5:
-- [ ] Use modules: https://github.com/orgs/terraform-google-modules/repositories
+```bash
+terraform fmt        # format your code
+terraform validate   # check syntax
+terraform plan       # preview changes
+terraform apply      # apply changes
+terraform output     # show outputs
+terraform state list # list resources Terraform manages
+```
 
-## Do not forget to delete resources
-`terraform destroy`
+To reset a folder (for example after changing the provider version), delete only the downloaded files:
+
+```bash
+rm -rf .terraform .terraform.lock.hcl
+```
+
+> ⚠️ Do **not** delete `terraform.tfstate`. It is the only record of what Terraform created.
+
+## 🧹 Do not forget to delete your resources
+
+The VM costs money while it exists. When you finish (or take a break):
+
+```bash
+terraform destroy
+```
