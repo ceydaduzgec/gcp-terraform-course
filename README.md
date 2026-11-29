@@ -26,24 +26,23 @@ References to Values: https://developer.hashicorp.com/terraform/language/express
 https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/compute_instance
 
 ### PART 2:
-[X]- Hardcode provider version
-[X]- Create subnet for VM instance
-[X]- Add label
-[ ]- Add firewall to allow 443 and 80 from 0.0.0.0
-[ ]- Allow 22 to SSH from 0.0.0.0
-[ ]- Install apache2 to serve a basic HTML with metadata_startup_script
+- [x] Hardcode provider version
+- [x] Create subnet for VM instance
+- [x] Add label
+- [ ] Add firewall to allow 443 and 80 from 0.0.0.0
+- [ ] Allow 22 to SSH from 0.0.0.0
+- [ ] Install apache2 to serve a basic HTML with metadata_startup_script
 
 ### PART 3:
-[ ]- Seperate configs into new files
-[ ]- Create bucket with terraform
+- [ ] Seperate configs into new files
+- [ ] Create bucket with terraform
 
 ### PART 4:
-[ ]- Depends on attribute
-[ ]- Store state in the bucket
+- [ ] Depends on attribute
+- [ ] Store state in the bucket
 
 ### PART 5:
-[ ]- Use modules
-https://github.com/orgs/terraform-google-modules/repositories
+- [ ] Use modules: https://github.com/orgs/terraform-google-modules/repositories
 
 ## Do not forget to delete resources
 `terraform destroy`
