@@ -1,3 +1,21 @@
+# NEW in Part 3: settings for Terraform itself
+terraform {
+  # Pin the provider version so everyone uses the same one
+  required_providers {
+    google = {
+      source  = "hashicorp/google"
+      version = "8.12.0"
+    }
+  }
+
+  # Store the state file in a GCS bucket instead of on your laptop.
+  # Variables cannot be used in this block. The bucket name is given at init time:
+  #   terraform init -backend-config="bucket=${PROJECT_ID}-tfstate"
+  backend "gcs" {
+    prefix = "terraform/state"
+  }
+}
+
 variable "project_id" {
   description = "Your GCP project ID (set it in terraform.tfvars)"
   type        = string
@@ -27,48 +45,13 @@ provider "google" {
   zone    = var.zone
 }
 
-# CHANGED in Part 3: we create our own subnet, so no automatic subnets
 resource "google_compute_network" "vpc_network" {
-  name                    = "${var.app_name}-network"
-  auto_create_subnetworks = false
-}
-
-# NEW in Part 3
-resource "google_compute_subnetwork" "subnet" {
-  name          = "${var.app_name}-subnet"
-  ip_cidr_range = "10.0.1.0/24"
-  region        = var.region
-  network       = google_compute_network.vpc_network.id
-}
-
-# NEW in Part 3: allow HTTP and HTTPS from anywhere
-resource "google_compute_firewall" "web" {
-  name    = "${var.app_name}-allow-web"
-  network = google_compute_network.vpc_network.name
-
-  allow {
-    protocol = "tcp"
-    ports    = ["80", "443"]
-  }
-
-  source_ranges = ["0.0.0.0/0"]
-}
-
-# NEW in Part 3: allow SSH from anywhere
-resource "google_compute_firewall" "ssh" {
-  name    = "${var.app_name}-allow-ssh"
-  network = google_compute_network.vpc_network.name
-
-  allow {
-    protocol = "tcp"
-    ports    = ["22"]
-  }
-
-  source_ranges = ["0.0.0.0/0"]
+  name                    = "${var.app_name}-network" # = "terraform-network"
+  auto_create_subnetworks = true
 }
 
 resource "google_compute_instance" "vm_instance" {
-  name         = "${var.app_name}-instance"
+  name         = "${var.app_name}-instance" # = "terraform-instance"
   machine_type = "e2-micro"
 
   boot_disk {
@@ -78,7 +61,7 @@ resource "google_compute_instance" "vm_instance" {
   }
 
   network_interface {
-    subnetwork = google_compute_subnetwork.subnet.id # CHANGED in Part 3
+    network = google_compute_network.vpc_network.id
 
     access_config {
       # An empty block gives the VM an ephemeral public IP

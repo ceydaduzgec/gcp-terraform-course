@@ -1,3 +1,20 @@
+terraform {
+  # Pin the provider version so everyone uses the same one
+  required_providers {
+    google = {
+      source  = "hashicorp/google"
+      version = "8.12.0"
+    }
+  }
+
+  # Store the state file in a GCS bucket instead of on your laptop.
+  # Variables cannot be used in this block. The bucket name is given at init time:
+  #   terraform init -backend-config="bucket=${PROJECT_ID}-tfstate"
+  backend "gcs" {
+    prefix = "terraform/state"
+  }
+}
+
 variable "project_id" {
   description = "Your GCP project ID (set it in terraform.tfvars)"
   type        = string
@@ -63,19 +80,13 @@ resource "google_compute_firewall" "ssh" {
   source_ranges = ["0.0.0.0/0"]
 }
 
-# NEW in Part 5: look up the newest Debian 12 image instead of hardcoding it
-data "google_compute_image" "debian" {
-  family  = "debian-12"
-  project = "debian-cloud"
-}
-
 resource "google_compute_instance" "vm_instance" {
   name         = "${var.app_name}-instance"
   machine_type = "e2-micro"
 
   boot_disk {
     initialize_params {
-      image = data.google_compute_image.debian.self_link # CHANGED in Part 5
+      image = "debian-cloud/debian-12"
     }
   }
 
@@ -91,7 +102,7 @@ resource "google_compute_instance" "vm_instance" {
     env = "test"
   }
 
-  # Runs once when the VM boots for the first time
+  # NEW in Part 5: runs once when the VM boots for the first time
   metadata_startup_script = <<-SCRIPT
     #!/bin/bash
     apt-get update
@@ -106,12 +117,6 @@ resource "google_compute_instance" "vm_instance" {
     HTML
     systemctl enable --now apache2
   SCRIPT
-}
-
-# NEW in Part 5
-output "image_name" {
-  description = "The exact image the data source found"
-  value       = data.google_compute_image.debian.name
 }
 
 output "instance_ip" {

@@ -28,7 +28,7 @@ Add the label and run `terraform plan`. Look at the symbol in front of the VM:
 | `-/+` | destroy and create again (**replace**) |
 | `-` | destroy |
 
-Adding a label is a `~` change. In Part 3 you will see a `-/+`.
+Adding a label is a `~` change. In Part 4 you will see a `-/+`.
 
 ## 3. State
 
@@ -40,7 +40,7 @@ terraform state show google_compute_instance.vm_instance  # all attributes of th
 terraform output                                          # all outputs
 ```
 
-> ⚠️ Never edit or delete `terraform.tfstate` by hand. If you lose it, Terraform forgets what it created.
+> ⚠️ Never edit or delete `terraform.tfstate` by hand. If you lose it, Terraform forgets what it created. In Part 3 you will move it to a safer place.
 
 ## Check
 

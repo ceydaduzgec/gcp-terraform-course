@@ -8,13 +8,17 @@ The code creates:
 
 ## Steps
 
-1. Copy this folder to your own working folder. You will keep changing **the same code** in every part:
+1. From the **root of this repo**, copy this folder to your own working folder and go into it.
+   You will keep changing **the same code** in every part, and run every command from now on **inside `my-work/`**:
    ```bash
    cp -r 0 my-work && cd my-work
    ```
-2. In `main.tf`, replace `YOUR_PROJECT_ID` with your own project ID. You can edit the file, or run:
+2. In `main.tf`, replace the text `YOUR_PROJECT_ID` with your own project ID. You can edit the file, or run the command
+   below **exactly as written**. It uses the `$PROJECT_ID` you exported in the [setup](../README.md#set-up-your-project):
    ```bash
+   echo $PROJECT_ID     # must print your project ID. Empty? Run the export lines from the setup again
    sed -i.bak "s/YOUR_PROJECT_ID/$PROJECT_ID/" main.tf && rm main.tf.bak
+   grep project main.tf # should show your project ID
    ```
 3. Create the resources:
    ```bash

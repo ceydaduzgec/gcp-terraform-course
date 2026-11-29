@@ -1,37 +1,46 @@
-# Part 6 – Organizing your code
+# Part 6 – Data sources
 
-Start from your Part 5 code. `main.tf` is now more than 100 lines long. Let's organize it.
+Start from your Part 5 code.
+
+A `resource` **creates** something. A `data` source only **reads** something that already exists:
+an image, a network, project details, available zones...
 
 ## TODO
 
-- [ ] Split the code into files:
-  | File | Content |
-  |---|---|
-  | `main.tf` | `terraform` block and `provider` |
-  | `variables.tf` | variables |
-  | `network.tf` | network, subnet, firewall rules |
-  | `instances.tf` | image data source and VM |
-  | `outputs.tf` | outputs |
-- [ ] Pin the provider version with a `terraform { required_providers { ... } }` block
+- [ ] Add a `data "google_compute_image"` that finds the newest image of the `debian-12` family in the `debian-cloud` project
+- [ ] Use it in `boot_disk` instead of the hardcoded `"debian-cloud/debian-12"`
+- [ ] Add an output that prints the image name the data source found
 
 ## Hints
 
-- Terraform reads **all** `.tf` files in a folder as one configuration. File names are only for humans.
-- Without a version, `terraform init` downloads the newest provider. A new major version can break your code,
-  so teams pin an exact version.
-- Open `.terraform.lock.hcl`. It records the provider version you are using. Commit it to git.
-- If you change the version: `terraform init -upgrade`
-- Docs: [Provider Requirements](https://developer.hashicorp.com/terraform/language/providers/requirements)
+- Docs: [google_compute_image (data source)](https://registry.terraform.io/providers/hashicorp/google/latest/docs/data-sources/compute_image)
+- You reference a data source with the `data.` prefix: `data.google_compute_image.debian.self_link`
 
 ## Check
 
 ```bash
-terraform init
 terraform plan
 ```
 
-🎯 The plan must say **`No changes.`** Moving code between files does not change any resource.
+Read the plan carefully. Does Terraform want to replace the VM?
 
-✅ Solution: the `.tf` files in this folder
+<details><summary>Answer</summary>
 
-➡️ Next: [Part 7 – Remote state](../7/README.md)
+No. Only the new output appears in the plan. The data source returns the same Debian 12 image the VM already uses,
+so the provider sees no real difference. But next month, when Google publishes a newer image, new VMs will use it automatically.
+</details>
+
+```bash
+terraform apply
+terraform output image_name    # something like debian-12-bookworm-v2026...
+```
+
+## Bonus
+
+Try other data sources and print them as outputs:
+- `data "google_project" "current" {}`: your project's number
+- `data "google_compute_zones" "available" {}`: the zones in your region
+
+✅ Solution: [`main.tf`](main.tf)
+
+➡️ Next: [Part 7 – Organizing your code](../7/README.md)

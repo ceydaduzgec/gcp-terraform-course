@@ -14,11 +14,11 @@ A step-by-step hands-on course: you build a web server on Google Cloud with Terr
 | [0](0/README.md) | Starting point (end of the Getting Started guide) | `init`, `plan`, `apply` |
 | [1](1/README.md) | Outputs, changes and state | `output`, labels, reading a plan (`~`), `terraform state` |
 | [2](2/README.md) | Variables | `variable`, `terraform.tfvars`, refactoring with `No changes.` |
-| [3](3/README.md) | Your own network and firewall | Subnet, firewall rules, replacement (`-/+`) |
-| [4](4/README.md) | A web server | `metadata_startup_script`, heredoc |
-| [5](5/README.md) | Data sources | `data` blocks |
-| [6](6/README.md) | Organizing your code | Multiple files, provider version pinning, lock file |
-| [7](7/README.md) | Remote state | `gcs` backend, `-migrate-state` |
+| [3](3/README.md) | The terraform block | Provider version pinning, lock file, remote state in a `gcs` bucket |
+| [4](4/README.md) | Your own network and firewall | Subnet, firewall rules, replacement (`-/+`), `-replace` |
+| [5](5/README.md) | A web server | `metadata_startup_script`, heredoc |
+| [6](6/README.md) | Data sources | `data` blocks |
+| [7](7/README.md) | Organizing your code | Multiple files |
 | [8](8/README.md) | Modules | Terraform Registry modules, `depends_on` |
 
 ## Before you start
@@ -83,4 +83,5 @@ The VM costs money while it exists. When you finish (or take a break):
 
 ```bash
 terraform destroy
+gcloud storage rm -r gs://${PROJECT_ID}-tfstate   # from Part 3 on: the state bucket
 ```

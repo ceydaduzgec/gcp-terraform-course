@@ -40,4 +40,4 @@ Try `terraform plan -var="app_name=demo"`. What would happen?
 
 ✅ Solution: [`main.tf`](main.tf), [`terraform.tfvars.example`](terraform.tfvars.example)
 
-➡️ Next: [Part 3 – Your own network and firewall](../3/README.md)
+➡️ Next: [Part 3 – The terraform block](../3/README.md)

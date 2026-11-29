@@ -1,50 +1,71 @@
-# Part 3 – Your own network and firewall
+# Part 3 – The terraform block: provider version and remote state
 
-Start from your Part 2 code. GCP's automatic subnets are fine for testing, but in real projects you plan your own IP ranges and firewall rules.
+Start from your Part 2 code.
+
+In Part 1 you saw `terraform.tfstate`, Terraform's memory. Right now it lives only on your laptop:
+if you lose it, Terraform forgets what it created. And if a teammate runs `terraform apply` from their own
+computer, they have a different state, so they would try to create everything again.
+
+In this part you add a `terraform { }` block. It holds settings for **Terraform itself**, not for GCP.
 
 ## TODO
 
-- [ ] Change the network to `auto_create_subnetworks = false`
-- [ ] Create a subnet `${var.app_name}-subnet` with the range `10.0.1.0/24`
-- [ ] Put the VM in the subnet: use `subnetwork = ...` instead of `network = ...` in `network_interface`
-- [ ] Add a firewall rule that allows ports **80** and **443** from `0.0.0.0/0`
-- [ ] Add a firewall rule that allows port **22** (SSH) from `0.0.0.0/0`
+- [ ] Pin the google provider version with `required_providers`
+- [ ] Create a GCS bucket for the state
+- [ ] Add a `backend "gcs"` block and move your state into the bucket
 
-## Hints
+## 1. Pin the provider version
 
-- [google_compute_subnetwork](https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/compute_subnetwork)
-- [google_compute_firewall](https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/compute_firewall)
-- `0.0.0.0/0` means "any IP address". It is fine for a demo, but in real life you limit SSH to your own IP.
+Without a version, `terraform init` downloads the newest provider. A new major version can break your code,
+so teams pin an exact version:
+
+```hcl
+terraform {
+  required_providers {
+    google = {
+      source  = "hashicorp/google"
+      version = "8.12.0"
+    }
+  }
+}
+```
+
+Open `.terraform.lock.hcl`. It records the exact provider version you use. This file **is** committed to git.
+
+Docs: [Provider Requirements](https://developer.hashicorp.com/terraform/language/providers/requirements)
+
+## 2. Remote state
+
+1. Create the bucket **with gcloud, not Terraform**. Terraform needs the bucket before it can even start.
+   ```bash
+   gcloud storage buckets create gs://${PROJECT_ID}-tfstate --location=us-central1 --uniform-bucket-level-access
+   gcloud storage buckets update gs://${PROJECT_ID}-tfstate --versioning   # keeps old versions of the state
+   ```
+2. Add a `backend "gcs"` block inside the same `terraform { }` block, with only a `prefix`:
+   ```hcl
+   backend "gcs" {
+     prefix = "terraform/state"
+   }
+   ```
+   Variables do **not** work in a backend block. You could write the bucket name directly,
+   but every student has a different bucket, so we pass it at init time instead (*partial configuration*).
+3. Move your local state into the bucket and install the pinned provider:
+   ```bash
+   terraform init -migrate-state -upgrade -backend-config="bucket=${PROJECT_ID}-tfstate"   # answer "yes"
+   ```
+   Terraform remembers the bucket in `.terraform/`, so you only pass it once.
+
+Docs: [gcs backend](https://developer.hashicorp.com/terraform/language/backend/gcs), [partial configuration](https://developer.hashicorp.com/terraform/language/backend#partial-configuration)
 
 ## Check
 
 ```bash
-terraform plan
+gcloud storage ls gs://${PROJECT_ID}-tfstate/terraform/state/   # default.tfstate is here now
+terraform plan                                                      # No changes.
 ```
 
-This time you will see `must be replaced` (`-/+`) for the network. Some changes cannot be made to an existing
-resource, so Terraform deletes it and creates it again. Find the line that says `# forces replacement`.
-Which attribute causes it?
-
-Also look at the VM: it will only be `updated in-place`. Can you see the problem?
-Terraform deletes the old network **first**, but the VM is still attached to it, so GCP refuses:
-
-```
-Error: ... The network resource '.../terraform-network' is already being used by '.../terraform-instance'
-```
-
-The fix is to tell Terraform to replace the VM too. Then it deletes the VM first, then the network,
-and creates everything again in the right order:
-
-```bash
-terraform apply -replace=google_compute_instance.vm_instance
-```
-
-> 💡 `-replace=<resource address>` forces Terraform to destroy and recreate one resource. It is also useful when
-> a VM is broken and you want a fresh one. You can find resource addresses with `terraform state list`.
-
-Then click **SSH** next to your VM in the GCP Console. It works because of the port 22 rule.
+Look at your local `terraform.tfstate`: it is empty now (0 bytes). Delete it and run `terraform plan` again. It still works. Why?
 
 ✅ Solution: [`main.tf`](main.tf)
 
-➡️ Next: [Part 4 – A web server](../4/README.md)
+➡️ Next: [Part 4 – Your own network and firewall](../4/README.md)
